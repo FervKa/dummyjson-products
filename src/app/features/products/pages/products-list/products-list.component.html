@@ -1,0 +1,106 @@
+<mat-toolbar class="topbar" role="banner">
+  <div mat-toolbar-row class="topbar__row">
+    <div class="topbar__title">
+      <mat-icon aria-hidden="true">storefront</mat-icon>
+      <span>Products</span>
+    </div>
+    <div class="topbar__actions">
+      <a
+        mat-raised-button
+        color="primary"
+        routerLink="/products/new"
+        aria-label="Create new product"
+      >
+        <mat-icon>add</mat-icon>
+        <span>New item</span>
+      </a>
+    </div>
+  </div>
+</mat-toolbar>
+
+<div class="page">
+  <div class="loading" *ngIf="loading()">
+    <mat-progress-spinner mode="indeterminate" diameter="36"></mat-progress-spinner>
+    <span>Loading products...</span>
+  </div>
+
+  <div class="paginator">
+    <mat-paginator
+      [length]="(total$ | async) ?? 0"
+      [pageSize]="12"
+      [pageSizeOptions]="[12, 24, 48]"
+      (page)="onPage($event)"
+    >
+    </mat-paginator>
+  </div>
+
+  <div class="filters-grid">
+    <mat-form-field appearance="outline" class="search">
+      <mat-label>Search</mat-label>
+      <input matInput [formControl]="searchCtrl" placeholder="Title, brand, etc." />
+      <button
+        mat-icon-button
+        matSuffix
+        *ngIf="searchCtrl.value"
+        (click)="searchCtrl.setValue('')"
+        aria-label="Clear search"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="category">
+      <mat-label>Category</mat-label>
+      <mat-select [formControl]="categoryCtrl">
+        <mat-option [value]="null">All</mat-option>
+        <mat-option *ngFor="let c of categories$ | async" [value]="c">{{ c }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <section class="grid">
+    <mat-card
+      *ngFor="let p of products$ | async; trackBy: trackById"
+      class="card"
+      [routerLink]="['/products', p.id]"
+      tabindex="0"
+      aria-label="View details for {{ p.title }}"
+    >
+      <div class="media">
+        <img [src]="p.thumbnail" [alt]="p.title" loading="lazy" />
+      </div>
+
+      <div class="content">
+        <h3 class="title" [matTooltip]="p.title">{{ p.title }}</h3>
+
+        <div class="chips">
+          <mat-chip-set aria-label="Product metadata">
+            <mat-chip appearance="outlined" color="primary" selected>{{ p.category }}</mat-chip>
+            <mat-chip appearance="outlined">{{ p.brand }}</mat-chip>
+          </mat-chip-set>
+        </div>
+
+        <div class="meta">
+          <div class="price">
+            <span class="price__label">Price</span>
+            <span class="price__value">{{ p.price | currency }}</span>
+          </div>
+          <div class="rating" aria-label="Rating">
+            <mat-icon>star</mat-icon>
+            <span>{{ p.rating | number : '1.1-1' }}</span>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+  </section>
+
+  <div class="paginator">
+    <mat-paginator
+      [length]="(total$ | async) ?? 0"
+      [pageSize]="12"
+      [pageSizeOptions]="[12, 24, 48]"
+      (page)="onPage($event)"
+    >
+    </mat-paginator>
+  </div>
+</div>

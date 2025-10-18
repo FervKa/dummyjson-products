@@ -1,0 +1,128 @@
+<mat-toolbar class="topbar" role="banner">
+  <div mat-toolbar-row class="topbar__row">
+    <div class="topbar__title">
+      <button mat-icon-button aria-label="Back" (click)="back()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <mat-icon aria-hidden="true">inventory_2</mat-icon>
+      <span>Product detail</span>
+    </div>
+  </div>
+</mat-toolbar>
+
+<div class="page">
+  <div class="loading" *ngIf="loading()">
+    <mat-progress-spinner mode="indeterminate" diameter="36"></mat-progress-spinner>
+    <span>Loading product details...</span>
+  </div>
+
+  <ng-container *ngIf="product$ | async as p">
+    <mat-card class="card">
+      <div class="header">
+        <h1 class="title">{{ p.title }}</h1>
+
+        <div class="meta">
+          <div class="price">
+            <span class="price__label">Price</span>
+            <span class="price__value">{{ p.price | currency }}</span>
+          </div>
+          <div class="rating" aria-label="Rating">
+            <mat-icon>star</mat-icon>
+            <span>{{ p.rating | number : '1.1-1' }}</span>
+          </div>
+        </div>
+
+        <mat-chip-set class="chips" aria-label="Metadata">
+          <mat-chip appearance="outlined" color="primary" selected>{{ p.category }}</mat-chip>
+          <mat-chip appearance="outlined">{{ p.brand }}</mat-chip>
+        </mat-chip-set>
+      </div>
+
+      <div class="content-grid">
+        <section class="gallery">
+          <div class="main">
+            <img [src]="selectedImg() || p.thumbnail" [alt]="p.title" />
+          </div>
+
+          <div class="thumbs" *ngIf="p.images?.length">
+            <button
+              class="thumb"
+              *ngFor="let img of p.images; trackBy: trackByImage"
+              type="button"
+              [class.active]="img === selectedImg()"
+              (click)="select(img)"
+              [attr.aria-label]="'View image'"
+            >
+              <img [src]="img" [alt]="p.title" loading="lazy" />
+            </button>
+          </div>
+        </section>
+
+        <section class="info">
+          <h2 class="section-title">Description</h2>
+          <p class="description">{{ p.description }}</p>
+
+          <mat-divider></mat-divider>
+
+          <div class="specs">
+            <div>
+              <span class="label">Brand</span><span class="value">{{ p.brand }}</span>
+            </div>
+            <div>
+              <span class="label">Category</span><span class="value">{{ p.category }}</span>
+            </div>
+            <div>
+              <span class="label">Stock</span><span class="value">{{ p.stock }}</span>
+            </div>
+          </div>
+
+          <div class="actions-inline">
+            <button mat-stroked-button color="primary" (click)="back()">
+              <mat-icon>arrow_back</mat-icon>
+              <span>Back</span>
+            </button>
+            <button mat-raised-button color="warn" (click)="deleteCurrent()">
+              <mat-icon>delete</mat-icon>
+              <span>Delete</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </mat-card>
+
+    <section class="reviews">
+      <h2 class="section-title">Reviews</h2>
+
+      <ng-container *ngIf="product$ | async as p">
+        <ng-container *ngIf="p.reviews?.length; else noReviews">
+          <div class="reviews-grid">
+            <mat-card class="review" *ngFor="let r of p.reviews; trackBy: trackByReview">
+              <header class="review__header">
+                <div class="review__identity">
+                  <div class="avatar" [attr.aria-label]="r.reviewerName || r.reviewerEmail">
+                    {{ r.reviewerName || r.reviewerEmail || 'U' | slice : 0 : 1 }}
+                  </div>
+                  <div class="who">
+                    <div class="name">{{ r.reviewerName || r.reviewerEmail }}</div>
+                    <div class="date">{{ r.date | date : 'mediumDate' }}</div>
+                  </div>
+                </div>
+
+                <div class="review__score" aria-label="Score">
+                  <mat-icon>star</mat-icon>
+                  <span>{{ r.rating | number : '1.1-1' }}/5</span>
+                </div>
+              </header>
+
+              <p class="review__comment">{{ r.comment }}</p>
+            </mat-card>
+          </div>
+        </ng-container>
+      </ng-container>
+
+      <ng-template #noReviews>
+        <mat-card class="review empty">No reviews available for this product.</mat-card>
+      </ng-template>
+    </section>
+  </ng-container>
+</div>
